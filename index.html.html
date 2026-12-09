@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eaf5e9">
+<title>Мартышка и Очки — интерактивный тренажёр</title>
+<style>
+:root{--dark:#28523a;--green:#47845a;--green2:#5b9b6c;--pale:#eaf5e9;--line:#dce9dc;--ink:#294538;--muted:#6d8575;--cream:#fffefa;--orange:#fff2df}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#edf7eb,#f8fbf6 420px);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);line-height:1.5}
+.wrap{width:min(900px,calc(100% - 28px));margin:24px auto 50px}.hero{background:linear-gradient(135deg,#dff0dc,#f0f8e9);border:1px solid #d5e8d2;border-radius:24px;padding:28px 20px;text-align:center}
+.mascot{font-size:3.3rem}.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+h1{font-size:clamp(2rem,5vw,3rem);line-height:1.12;margin:8px 0;color:var(--dark)}.hero p{max-width:620px;margin:10px auto;color:#55715e}
+.chips{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px}.chip{background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:.84rem;font-weight:700}
+.card{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:21px;box-shadow:0 10px 28px #305b3a0d;margin-top:16px}
+h2{color:var(--dark);margin:0 0 8px}.note{background:var(--pale);border-radius:13px;padding:13px 15px;margin-top:14px}
+.btn{border:0;border-radius:12px;background:var(--green);color:white;padding:12px 17px;font-weight:800;cursor:pointer}.btn:hover{filter:brightness(1.06)}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.secondary{background:#e8f2e6;color:var(--dark);border:1px solid #d3e5d1}.full{width:100%;margin-top:17px}
+.hidden{display:none!important}.game{display:grid;gap:14px;margin-top:16px}.status,.substatus{display:flex;justify-content:space-between;gap:10px}.status{font-weight:800}.substatus,.muted,.tiny{font-size:.83rem;color:var(--muted)}
+.meter{height:9px;background:#e8f0e5;border-radius:99px;overflow:hidden;margin:12px 0 7px}.meter div{height:100%;width:0;background:linear-gradient(90deg,#79b681,#4c9460);transition:width .25s}
+.level{font-size:.75rem;letter-spacing:.09em;color:var(--green);font-weight:900}.question{font-size:clamp(1.2rem,3vw,1.5rem);line-height:1.35;color:var(--dark);margin:9px 0 15px}
+.choices{display:grid;gap:9px}.choice{width:100%;text-align:left;background:#fbfefb;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);cursor:pointer}.choice.selected{border:2px solid var(--green2);background:var(--pale);font-weight:700}.choice:disabled{cursor:default}.choice.correct{border-color:#5b9b6c;background:#e7f5e8}.choice.incorrect{border-color:#d79b73;background:#fff2e9}
+textarea{width:100%;min-height:120px;border:1.5px solid #d5e5d5;border-radius:12px;padding:12px;font:inherit;resize:vertical}textarea:focus{outline:3px solid #c9e5c9}
+.feedback{border-radius:13px;padding:13px 15px;margin-top:14px;font-size:.94rem}.good{background:#e7f5e8;color:#315d3b}.help{background:var(--orange);color:#79542b}
+.actions{display:flex;gap:10px;margin-top:16px}.actions .btn{flex:1}.result{text-align:center}.trophy{font-size:3.5rem}.scorebig{font-size:2.5rem;font-weight:900;color:var(--green);margin:10px 0 0}.resultbox{background:var(--pale);border-radius:14px;padding:15px;margin-top:15px}.breakdown{text-align:left;margin-top:15px}.breakdown div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:9px 0}.footer{text-align:center;color:#789080;font-size:.8rem;margin:18px 0}
+@media(max-width:560px){.wrap{margin:12px auto 30px}.hero{padding:23px 15px}.card{padding:16px}.actions{flex-direction:column}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="hero">
+<div class="mascot" aria-hidden="true">🐒　👓</div>
+<div class="eyebrow">Литературное чтение · 3 класс</div>
+<h1>Мартышка и Очки</h1>
+<p>Интерактивное путешествие по басне Ивана Андреевича Крылова. Читай, размышляй, отвечай и собирай звёзды!</p>
+<div class="chips"><span class="chip">🌱 4 учебных блока</span><span class="chip">⭐ Баллы и прогресс</span><span class="chip">💡 Подсказки</span></div>
+</header>
+
+<section class="card" id="welcome">
+<h2>Привет, юный читатель!</h2>
+<p>Тебя ждут задания по басне «Мартышка и Очки»: вспомним слова и автора, проверим понимание событий, разберём характер героини и подумаем над моралью.</p>
+<div class="note">💚 Если ответ окажется неверным, ты получишь подсказку. Не торопись и внимательно читай вопросы. За каждый правильный ответ можно получить балл!</div>
+<button class="btn full" id="startBtn">Начать путешествие →</button>
+<p class="tiny">Письменные ответы в последнем блоке предназначены для обсуждения с учителем. Они не оцениваются автоматически.</p>
+</section>
+
+<section class="game hidden" id="game" aria-live="polite">
+<div class="card">
+<div class="status"><span id="blockLabel">Блок 1 из 4</span><span id="scoreLabel">⭐ 0 баллов</span></div>
+<div class="meter"><div id="progressBar"></div></div>
+<div class="substatus"><span id="blockName"></span><span id="taskCount"></span></div>
+</div>
+<article class="card">
+<div class="level" id="levelLabel"></div>
+<h2 class="question" id="questionText"></h2>
+<p class="muted" id="instruction"></p>
+<div id="taskArea"></div>
+<div id="feedback" class="feedback hidden" role="status" aria-live="polite"></div>
+<div class="actions"><button class="btn" id="checkBtn">Проверить ответ</button><button class="btn hidden" id="nextBtn">Следующее задание →</button></div>
+</article>
+<button class="btn secondary" id="restartBtn">↻ Начать сначала</button>
+</section>
+
+<section class="card result hidden" id="result">
+<div class="trophy">🏆</div><h2>Путешествие завершено!</h2>
+<div class="scorebig" id="finalScore"></div><div class="tiny">Баллы за задания с автоматической проверкой</div>
+<div class="resultbox"><strong id="resultTitle"></strong><p id="resultText"></p></div>
+<div class="breakdown" id="breakdown"></div>
+<p class="tiny" style="text-align:left;margin-top:14px">Развёрнутые ответы оцениваются учителем отдельно: учитываются собственное мнение, объяснение и опора на текст.</p>
+<button class="btn full" id="againBtn">Пройти ещё раз ↻</button>
+</section>
+<footer class="footer">Учебный тренажёр · И. А. Крылов «Мартышка и Очки»</footer>
+</main>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const blockNames=["Подготовка к восприятию","Первичное понимание","Аналитическая работа","Итоговый синтез"];
+const tasks=[
+{b:0,l:"ФАКТИЧЕСКИЙ / ПРОПЕДЕВТИЧЕСКИЙ УРОВЕНЬ",q:"Как ты думаешь, о чём может быть басня «Мартышка и Очки»?",o:["О том, как животные учились читать","О мартышке, которая не умела пользоваться очками","О путешествии животных"],a:1,h:"Подумай, зачем человеку нужны очки и что может случиться, если не знать, как ими пользоваться.",e:"Название подсказывает, что в центре истории — Мартышка и очки."},
+{b:0,l:"СЛОВАРНАЯ РАБОТА",q:"Что означает слово «дюжина»?",o:["Двенадцать предметов","Шесть предметов","Два предмета"],a:0,h:"Дюжина — это определённое количество одинаковых предметов.",e:"Дюжина — это 12."},
+{b:0,l:"СЛОВАРНАЯ РАБОТА",q:"Что означает слово «полдюжины»?",o:["Двенадцать","Шесть","Двадцать"],a:1,h:"Это половина дюжины.",e:"Полдюжины — это шесть."},
+{b:0,l:"СЛОВАРНАЯ РАБОТА",q:"Что означает слово «темя»?",o:["Лоб","Верхняя часть головы","Подбородок"],a:1,h:"Это часть головы.",e:"Темя — верхняя часть головы."},
+{b:0,l:"СЛОВАРНАЯ РАБОТА",q:"Что означает слово «нанижет» в выражении «на хвост нанижет»?",o:["Наденет или насадит одно на другое","Положит рядом","Спрячет под хвост"],a:0,h:"Представь, как нанизывают бусины на нитку.",e:"Нанизать — надеть предметы один за другим на что-либо."},
+{b:0,l:"СЛОВАРНАЯ РАБОТА",q:"Что означает выражение «к худу и добру не знают»?",o:["Не умеют отличать плохое от хорошего","Всегда выбирают добро","Знают много полезного"],a:0,h:"Вспомни противоположные по смыслу слова «худо» и «добро».",e:"Выражение говорит о том, что человек не разбирается, что полезно, а что вредно."},
+{b:0,l:"СЛОВАРНАЯ РАБОТА",q:"Кто такой «невежда»?",o:["Человек, который многого не знает и не разбирается в чём-либо","Учёный человек","Весёлый шутник"],a:0,h:"Не путай слова «невежда» и «невежа».",e:"Невежда — малоосведомлённый, несведущий человек."},
+{b:0,l:"ЗНАКОМСТВО С ЖАНРОМ",q:"Что такое басня?",o:["Короткое поучительное произведение, часто с героями-животными","Научная статья","Длинное описание путешествия"],a:0,h:"В басне есть поучительный смысл — мораль.",e:"Басня — короткое иносказательное произведение с моралью."},
+{b:0,l:"ЗНАКОМСТВО С АВТОРОМ",q:"Кто такой И. А. Крылов?",o:["Известный русский баснописец","Путешественник","Художник"],a:0,h:"Он написал много известных басен.",e:"Иван Андреевич Крылов — русский баснописец."},
+{b:1,l:"ФАКТИЧЕСКИЙ УРОВЕНЬ",q:"Кто главный герой басни?",o:["Мартышка","Очки","Медведь"],a:0,h:"Имя героя есть в названии басни.",e:"Главный герой — Мартышка."},
+{b:1,l:"ФАКТИЧЕСКИЙ УРОВЕНЬ",q:"Что достала Мартышка?",o:["Книгу","Очки","Зеркало"],a:1,h:"Посмотри на название басни.",e:"Мартышка достала очки."},
+{b:1,l:"ФАКТИЧЕСКИЙ УРОВЕНЬ",q:"Что делала Мартышка с очками? Выбери все подходящие ответы.",multi:true,o:["Надевала на темя","Нанизывала на хвост","Нюхала","Лизала","Надевала правильно на глаза"],a:[0,1,2,3],h:"Вспомни, как Мартышка пробовала разные способы.",e:"Она надевала очки на темя, нанизывала на хвост, нюхала и лизала их."},
+{b:1,l:"ПОНИМАНИЕ ПРИЧИН",q:"Почему Мартышка не смогла воспользоваться очками?",o:["Не знала, как их надеть и для чего они нужны","Очки были сломаны","Очки были слишком маленькими"],a:0,h:"Вспомни, что Мартышка делала вместо того, чтобы надеть очки на глаза.",e:"Она не понимала назначения очков и не умела ими пользоваться."},
+{b:1,l:"ПОСЛЕДОВАТЕЛЬНОСТЬ СОБЫТИЙ",q:"Что сделала Мартышка после неудачных попыток?",o:["Разбила очки о камень","Отдала очки друзьям","Научилась ими пользоваться"],a:0,h:"Вспомни, как закончилась история после того, как Мартышка рассердилась.",e:"Раздосадованная Мартышка разбила очки о камень."},
+{b:1,l:"ПОНИМАНИЕ СОДЕРЖАНИЯ",q:"Почему Мартышка решила, что очки бесполезны?",o:["Она не разобралась, как ими пользоваться","Кто-то сказал ей, что очки плохие","Очки были волшебными"],a:0,h:"Подумай, кто был причиной неудачи — очки или сама Мартышка.",e:"Она обвинила вещь, хотя сама не знала её назначения."},
+{b:2,l:"ИДЕЙНЫЙ УРОВЕНЬ",q:"Какие черты подходят Мартышке? Выбери два ответа.",multi:true,o:["Невежественная","Самоуверенная","Добрая и заботливая","Терпеливая"],a:[0,1],h:"Вспомни, как она поступала, не разобравшись в назначении очков.",e:"Мартышка проявила невежество и самоуверенность."},
+{b:2,l:"МОТИВЫ ПОСТУПКА",q:"Почему Мартышка ругает очки?",o:["Потому что не поняла, как ими пользоваться","Потому что они ей не нужны","Потому что очки были опасны"],a:0,h:"Она обвиняет предмет, хотя сама не умеет им пользоваться.",e:"Мартышка не разобралась в назначении очков и обвинила их."},
+{b:2,l:"РОЛЬ ПРЕДМЕТА / АЛЛЕГОРИЯ",q:"Что могут символизировать очки в басне?",o:["Знания и полезные умения","Игрушки","Богатство"],a:0,h:"Подумай, что помогает человеку лучше видеть и понимать мир.",e:"Очки можно понимать как символ знаний и полезных возможностей, которыми важно уметь пользоваться."},
+{b:2,l:"АЛЛЕГОРИЯ",q:"Мартышка в басне напоминает человека, который…",o:["Не понимает пользы знаний и не хочет разобраться","Всегда помогает другим","Любит читать книги"],a:0,h:"Вспомни, почему Мартышка не смогла воспользоваться очками.",e:"Мартышка олицетворяет человека, который не понимает пользы знаний и не хочет учиться."},
+{b:2,l:"МОРАЛЬ",q:"Какой вывод лучше всего передаёт мораль басни?",o:["Нельзя осуждать то, в чём сам не разобрался","Нужно всегда покупать новые вещи","Очки подходят каждому человеку"],a:0,h:"Обрати внимание на заключительные строки басни о невежде.",e:"Мораль учит не обвинять полезные вещи и знания, если сам не умеешь ими пользоваться."},
+{b:2,l:"ОПОРА НА ТЕКСТ",q:"Выбери строки, которые выражают главную мысль басни.",o:["«Очков с полдюжины себе она достала»","«К худу и добру не знают»","«Мартышка тут с досады и с печали / О камень так хватила их»"],a:1,h:"Обрати внимание на слова о невежде, который не понимает пользы вещи.",e:"Строки о невежде выражают мораль басни. Перечитай заключительные строки полного текста."},
+{b:3,l:"ЦЕННОСТНЫЙ УРОВЕНЬ · ОТКРЫТЫЙ ОТВЕТ",q:"Как ты относишься к Мартышке? Объясни свой ответ и приведи пример её поступка из басни.",text:true,h:"Напиши своё мнение и подтверди его эпизодом из басни. Например: «Я считаю…, потому что…»",e:"Хороший ответ содержит собственное мнение, объяснение и пример из текста."},
+{b:3,l:"ПЕРЕНОС НА ЖИЗНЕННЫЙ ОПЫТ · ОТКРЫТЫЙ ОТВЕТ",q:"Бывает ли, что человек не умеет пользоваться полезной вещью и ругает её? Приведи пример из жизни или другой книги.",text:true,h:"Вспомни бытовую технику, компьютер, книгу или другой полезный предмет.",e:"Постарайся привести конкретный пример и объяснить, как он связан с басней."},
+{b:3,l:"ОЦЕНКА МОРАЛИ · ОТКРЫТЫЙ ОТВЕТ",q:"Согласен ли ты с моралью басни? Объясни почему, опираясь на текст.",text:true,h:"Начни так: «Я согласен, потому что…» или «Я думаю иначе, потому что…». Вспомни поступок Мартышки.",e:"Важно обосновать свою позицию и сослаться на эпизод басни."},
+{b:3,l:"ТВОРЧЕСКОЕ ЗАДАНИЕ · ПО ЖЕЛАНИЮ",q:"Придумай совет, который ты дал бы Мартышке.",text:true,optional:true,h:"Например: «Сначала нужно узнать, для чего нужна вещь, а потом…»",e:"Придумай добрый и полезный совет, который поможет героине."}
+];
+let index=0,score=0,locked=false,blockScores=[0,0,0,0];
+const maxScore=tasks.filter(t=>!t.text).length;
+function start(){index=0;score=0;locked=false;blockScores=[0,0,0,0];$("welcome").classList.add("hidden");$("result").classList.add("hidden");$("game").classList.remove("hidden");render();}
+function render(){
+ const t=tasks[index];locked=false;
+ $("blockLabel").textContent=`Блок ${t.b+1} из 4`;$("scoreLabel").textContent=`⭐ ${score} баллов`;
+ $("blockName").textContent=blockNames[t.b];$("taskCount").textContent=`Задание ${index+1} из ${tasks.length}`;
+ $("progressBar").style.width=`${index/tasks.length*100}%`;$("levelLabel").textContent=t.l;$("questionText").textContent=t.q;
+ $("instruction").textContent=t.multi?"Выбери все правильные варианты.":"";
+ $("feedback").className="feedback hidden";$("feedback").textContent="";
+ $("checkBtn").classList.remove("hidden");$("checkBtn").disabled=false;$("nextBtn").classList.add("hidden");
+ const area=$("taskArea");area.innerHTML="";
+ if(t.text){const ta=document.createElement("textarea");ta.id="writtenAnswer";ta.maxLength=1200;ta.placeholder="Напиши свой ответ здесь…";area.appendChild(ta);const p=document.createElement("p");p.className="tiny";p.textContent=t.optional?"Творческое задание необязательное. Ответ можно обсудить с учителем.":"Ответ предназначен для обсуждения и оценки учителем.";area.appendChild(p);}
+ else{const list=document.createElement("div");list.className="choices";t.o.forEach((label,i)=>{const btn=document.createElement("button");btn.type="button";btn.className="choice";btn.dataset.index=i;btn.setAttribute("aria-pressed","false");btn.textContent=(t.multi?"☐ ":"◯ ")+label;btn.addEventListener("click",()=>select(btn,t));list.appendChild(btn);});area.appendChild(list);}
+}
+function select(btn,t){if(locked)return;const multi=!!t.multi;if(!multi){$("taskArea").querySelectorAll(".choice").forEach(x=>{x.classList.remove("selected");x.setAttribute("aria-pressed","false");x.textContent="◯ "+t.o[+x.dataset.index];});}btn.classList.toggle("selected");btn.setAttribute("aria-pressed",btn.classList.contains("selected")?"true":"false");btn.textContent=(btn.classList.contains("selected")?(multi?"☑ ":"● "):(multi?"☐ ":"◯ "))+t.o[+btn.dataset.index];}
+function showFeedback(message,good){$("feedback").textContent=(good?"🌟 ":"💡 ")+message;$("feedback").className="feedback "+(good?"good":"help");}
+function check(){
+ if(locked)return;const t=tasks[index];
+ if(t.text){const value=$("writtenAnswer").value.trim();if(value.length<12){showFeedback("Попробуй написать немного подробнее. "+t.h,false);return;}locked=true;$("writtenAnswer").disabled=true;showFeedback((t.optional?"Спасибо за творческий ответ! ":"Ответ принят для обсуждения с учителем. ")+t.e+" Автоматические баллы за письменные ответы не начисляются.",true);$("checkBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden");return;}
+ const selected=[...$("taskArea").querySelectorAll(".choice.selected")].map(x=>+x.dataset.index).sort((a,b)=>a-b);if(!selected.length){showFeedback("Сначала выбери ответ. Прочитай вопрос ещё раз.",false);return;}
+ const expected=(Array.isArray(t.a)?t.a:[t.a]).slice().sort((a,b)=>a-b);const good=selected.length===expected.length&&selected.every((v,i)=>v===expected[i]);locked=true;
+ $("taskArea").querySelectorAll(".choice").forEach(btn=>{const n=+btn.dataset.index;btn.disabled=true;if(expected.includes(n))btn.classList.add("correct");else if(btn.classList.contains("selected"))btn.classList.add("incorrect");});
+ if(good){score++;blockScores[t.b]++;showFeedback("Правильно! "+t.e,true);}else{showFeedback("Пока не совсем верно. "+t.h+" "+t.e,false);}
+ $("scoreLabel").textContent=`⭐ ${score} баллов`;$("checkBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden");
+}
+function next(){index++;if(index>=tasks.length){finish();return;}render();}
+function finish(){
+ $("game").classList.add("hidden");$("result").classList.remove("hidden");$("progressBar").style.width="100%";$("finalScore").textContent=`${score} из ${maxScore} баллов`;
+ let title,comment;const r=score/maxScore;if(r>=.85){title="Превосходно! Ты настоящий знаток басен! 🏅";comment="Ты внимательно читал вопросы и хорошо понял смысл басни. Так держать!";}else if(r>=.65){title="Отличная работа! 🌟";comment="Ты хорошо справился с заданиями. Перечитай вопросы, где понадобилась подсказка.";}else if(r>=.4){title="Хорошее начало! 🌱";comment="Ты уже многое знаешь. Попробуй ещё раз и внимательно перечитай басню.";}else{title="Продолжай учиться! 💚";comment="Ошибки помогают учиться. Перечитай басню, попроси помощи у учителя и пройди тренажёр ещё раз.";}
+ $("resultTitle").textContent=title;$("resultText").textContent=comment;$("breakdown").innerHTML="";
+ blockNames.forEach((name,i)=>{const row=document.createElement("div"),left=document.createElement("span"),right=document.createElement("strong");left.textContent=name;right.textContent=`${blockScores[i]} балл(ов)`;row.append(left,right);$("breakdown").appendChild(row);});
+}
+$("startBtn").addEventListener("click",start);$("checkBtn").addEventListener("click",check);$("nextBtn").addEventListener("click",next);$("restartBtn").addEventListener("click",start);$("againBtn").addEventListener("click",start);
+})();
+</script>
+</body>
+</html>
